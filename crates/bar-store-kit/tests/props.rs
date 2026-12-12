@@ -11,7 +11,7 @@
     clippy::indexing_slicing
 )]
 
-use bar_store::{
+use bar_store_kit::{
     append_with, read_bars, read_series, Bar, Error, Interval, Provenance, Record, Row, RowError,
     SeriesSpec, Side, Tick,
 };

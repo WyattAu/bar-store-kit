@@ -8,7 +8,7 @@
     clippy::indexing_slicing
 )]
 
-use bar_store::{
+use bar_store_kit::{
     append_with, read_bars, read_series, read_ticks, Bar, Error, Interval, Provenance, Record, Row,
     SeriesSpec, Side, Tick,
 };
@@ -240,13 +240,13 @@ fn empty_rows_record_and_bad_symbols_are_refused() {
 #[test]
 fn rfc3339_range_is_documented_and_bounded() {
     assert_eq!(
-        bar_store::rfc3339_from_unix_ms(0).unwrap(),
+        bar_store_kit::rfc3339_from_unix_ms(0).unwrap(),
         "1970-01-01T00:00:00Z"
     );
     // 9999-12-31T23:59:59Z is the last representable second
-    assert!(bar_store::rfc3339_from_unix_ms(253_402_300_799_000).is_some());
-    assert!(bar_store::rfc3339_from_unix_ms(253_402_300_800_000).is_none()); // year 10000
-    assert!(bar_store::rfc3339_from_unix_ms(-1).is_none());
+    assert!(bar_store_kit::rfc3339_from_unix_ms(253_402_300_799_000).is_some());
+    assert!(bar_store_kit::rfc3339_from_unix_ms(253_402_300_800_000).is_none()); // year 10000
+    assert!(bar_store_kit::rfc3339_from_unix_ms(-1).is_none());
 }
 
 #[test]

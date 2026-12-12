@@ -1,4 +1,4 @@
-# bar-store
+# bar-store-kit
 
 Versioned, validated storage for time series: OHLCV bars and trade ticks
 inside the estate.data envelope. One series per file, append-only JSONL,
@@ -42,7 +42,7 @@ not silently accepted.
 ## Layout
 
 ```
-crates/bar-store/   the library (types, envelope, store, kani harnesses)
+crates/bar-store-kit/   the library (types, envelope, store, kani harnesses)
 ```
 
 ## Gates

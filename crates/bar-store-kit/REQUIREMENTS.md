@@ -1,4 +1,4 @@
-# REQUIREMENTS - bar-store
+# REQUIREMENTS - bar-store-kit
 
 The contract this crate claims, and where each claim is checked.
 

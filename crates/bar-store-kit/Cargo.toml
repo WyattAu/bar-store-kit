@@ -1,5 +1,5 @@
 [package]
-name = "bar-store"
+name = "bar-store-kit"
 description = "Versioned, validated storage for time series: OHLCV bars and ticks inside the estate.data envelope (append-only JSONL)"
 version.workspace = true
 edition.workspace = true

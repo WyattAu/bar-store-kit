@@ -1,6 +1,6 @@
 # AGENTS.md
 
-bar-store: versioned time-series storage (bars and ticks) inside the
+bar-store-kit: versioned time-series storage (bars and ticks) inside the
 estate.data envelope. Leaf crate (L0): std + serde only, tier-A lints.
 
 ## The contract

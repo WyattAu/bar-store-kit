@@ -17,7 +17,7 @@
 //! version is refused loudly instead of being misread.
 //!
 //! ```
-//! use bar_store::{append_with, read_bars, Bar, Interval, Provenance, Row, SeriesSpec};
+//! use bar_store_kit::{append_with, read_bars, Bar, Interval, Provenance, Row, SeriesSpec};
 //!
 //! let dir = std::env::temp_dir().join("bar-store-doc-example");
 //! std::fs::create_dir_all(&dir).unwrap();

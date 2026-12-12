@@ -1,4 +1,4 @@
-# bar-store
+# bar-store-kit
 
 Versioned, validated storage for time series: OHLCV bars and trade ticks
 inside the estate.data envelope. One series per file, append-only JSONL.
@@ -78,7 +78,7 @@ else (with the 1-based line number where the failure is line-local).
 
 The smallest existing loader in trade-tester is
 `trading_kit::stats::load_closes_log_returns` (candles JSONL `t`/`c`).
-It now reads through `bar_store::read_bars`; a parity test compares the
+It now reads through `bar_store_kit::read_bars`; a parity test compares the
 new output against the frozen legacy implementation on the real tapes.
 
 Adoption scan over the live data plane: `hl/candles-1h-*` (199 files)
