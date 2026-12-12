@@ -47,14 +47,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
-      - name: install kani 0.67.0 (pinned bundle + verifier)
+      - name: install kani 0.67.0 (pinned verifier + its toolchain/bundle)
         run: |
-          set -euo pipefail
-          curl -LsSf -o "$RUNNER_TEMP/kani.tar.gz" \
-            https://github.com/model-checking/kani/releases/download/kani-0.67.0/kani-0.67.0-x86_64-unknown-linux-gnu.tar.gz
-          mkdir -p "$HOME/.kani"
-          tar -xzf "$RUNNER_TEMP/kani.tar.gz" -C "$HOME/.kani"
           cargo install --locked kani-verifier --version 0.67.0
+          cargo kani setup
       - name: cargo kani
         env:
           # Keep verification artifacts inside the workspace.
