@@ -30,21 +30,33 @@ jobs:
       coverage-test-threads: "4"
 
   # Model-checking gate (A3): enforces the #[cfg(kani)] harnesses verified
-  # locally. Pin 0.67.0 = the version the local evidence was produced with;
-  # bump only alongside a fresh local verification pass. The job is green
-  # iff every harness verifies.
+  # locally. Pin 0.67.0 = the version the local evidence was produced
+  # with; bump only alongside a fresh local verification pass. The job is
+  # green iff every harness verifies.
+  #
+  # Kani is installed from the official pinned release bundle + verifier
+  # crate instead of model-checking/kani-github-action: action resolution
+  # for the estate's pinned SHA failed on this repo (2026-12-12,
+  # "unable to find version"), and the bundle URL is a stronger pin
+  # anyway (version, not a mutable ref).
   kani:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      CARGO_TARGET_DIR: ${{ github.workspace }}/kani-target
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+      - name: install kani 0.67.0 (pinned bundle + verifier)
+        run: |
+          set -euo pipefail
+          curl -LsSf -o "$RUNNER_TEMP/kani.tar.gz" \
+            https://github.com/model-checking/kani/releases/download/kani-0.67.0/kani-0.67.0-x86_64-unknown-linux-gnu.tar.gz
+          mkdir -p "$HOME/.kani"
+          tar -xzf "$RUNNER_TEMP/kani.tar.gz" -C "$HOME/.kani"
+          cargo install --locked kani-verifier --version 0.67.0
       - name: cargo kani
-        uses: model-checking/kani-github-action@69d357bade1eb7b32bc3fc3d5c3d1735cbfa5237  # v1
-        with:
-          kani-version: "0.67.0"
-          command: "cargo-kani"
-          args: "--workspace --all-features"
+        env:
+          # Keep verification artifacts inside the workspace.
+          CARGO_TARGET_DIR: ${{ github.workspace }}/kani-target
+        run: cargo kani --workspace --all-features
