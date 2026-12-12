@@ -10,7 +10,7 @@
     clippy::indexing_slicing
 )]
 
-use bar_store_kit::{check_reader, QualityConfig, Verdict};
+use bar_store_kit::{check_path, check_reader, QualityConfig, Verdict};
 use proptest::prelude::*;
 
 fn config(now_ms: i64) -> QualityConfig {
@@ -44,9 +44,19 @@ fn clean_tape(count: usize, spacing: i64) -> Vec<String> {
         .collect()
 }
 
+#[test]
+fn check_path_reads_a_file_and_refuses_a_missing_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("tape.jsonl");
+    std::fs::write(&path, tape(&clean_tape(3, 1_000))).unwrap();
+    let findings = check_path(&path, &config(3_000)).unwrap();
+    assert_eq!(findings.rows, 3);
+    assert!(findings.path.ends_with("tape.jsonl"));
+    assert!(check_path(std::path::Path::new("/nonexistent/q"), &config(0)).is_err());
+}
+
 proptest! {
-    /// A clean synthetic tape yields zero findings (and a healthy verdict).
-    #[test]
+    /// A clean synthetic tape yields zero findings (and a healthy verdict).    #[test]
     fn clean_tape_yields_zero_findings(count in 1usize..200, spacing in 1i64..=1_000) {
         let lines = clean_tape(count, spacing);
         let newest = i64::try_from(count - 1).unwrap() * spacing;

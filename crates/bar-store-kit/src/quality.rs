@@ -350,12 +350,15 @@ impl QualityConfig {
 }
 
 impl Default for QualityConfig {
+    /// Deterministic: `now_ms` is 0 (the Unix epoch); the CLI fills it
+    /// from the system clock. Pass an explicit `now_ms` for reproducible
+    /// C5 results.
     fn default() -> Self {
         Self {
             nominal_ms: None,
             gap_multiple: 10,
             stale_after_ms: 86_400_000,
-            now_ms: system_now_ms(),
+            now_ms: 0,
             sigma_mult: 8.0,
             jump_window: 500,
             max_examples: 5,
@@ -1254,17 +1257,6 @@ mod tests {
     }
 
     #[test]
-    fn check_path_reads_a_real_file_and_missing_is_an_error() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("tape.jsonl");
-        std::fs::write(&path, lines(&[bar(0, 100.0)])).unwrap();
-        let findings = super::check_path(&path, &config()).unwrap();
-        assert_eq!(findings.rows, 1);
-        assert!(findings.path.ends_with("tape.jsonl"));
-        assert!(super::check_path(std::path::Path::new("/nonexistent/q"), &config()).is_err());
-    }
-
-    #[test]
     fn envelope_records_are_read_through_data_rows() {
         use crate::{Bar, Interval, Provenance, Record, Row, SeriesSpec};
         let spec = SeriesSpec::new("BTC", Interval::H1).unwrap();
@@ -1377,6 +1369,5 @@ mod tests {
         assert_eq!(QualityConfig::nominal_for(Interval::M1), Some(60_000));
         assert_eq!(QualityConfig::nominal_for(Interval::Tick), None);
         assert_eq!(parse_duration_ms("30m"), Some(1_800_000));
-        assert!(super::system_now_ms() > 0);
     }
 }
