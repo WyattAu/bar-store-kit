@@ -39,10 +39,28 @@ The failures are the data-quality gate's worklist, not a contract
 loosening: a tape that cannot meet strictly increasing timestamps is
 not silently accepted.
 
+## Quality gate
+
+The `bar-quality` CLI (and the `quality` module) runs the Q1-3 checks
+before any research consumes a tape: C1 parse, C2 monotonic, C3
+duplicate timestamps and exact duplicate rows, C4 gaps, C5 staleness,
+C6 outliers, C7 schema. It reports instead of refusing, so historical
+captures can be triaged without weakening the store contract.
+
+```
+bar-quality <path>... [--interval 1s] [--stale-after 24h] [--json out]
+```
+
+A `-` path reads stdin (`zstd -dc tape.zst | bar-quality -`). The
+verdict is `quarantine` on parse failures, reversals, duplicates,
+absolute outliers, schema violations, or (bar tapes) gaps; log-return
+jumps and staleness are advisory columns. `--json out` writes the
+estate.data envelope `kind = bar-quality.report`.
+
 ## Layout
 
 ```
-crates/bar-store-kit/   the library (types, envelope, store, kani harnesses)
+crates/bar-store-kit/   the library (types, envelope, store, quality, kani harnesses)
 ```
 
 ## Gates

@@ -1,6 +1,6 @@
 //! Kani verification harnesses (A3 proof tier, model checking).
 //!
-//! Bounded integer harnesses over the two pieces of decision math this
+//! Bounded integer harnesses over the pieces of decision math this
 //! crate owns:
 //!
 //! - the ordering rule ([`check_next`]): for every pair of `i64`
@@ -9,7 +9,10 @@
 //! - the RFC 3339 civil-date arithmetic ([`civil_from_days`] /
 //!   [`days_from_civil`]) round-trips over the whole documented day
 //!   range, and the clock fields derived from a millisecond remainder
-//!   stay in range.
+//!   stay in range;
+//! - the quality gate's trailing-window ring index is in bounds
+//!   (`ring_index < cap`) for a symbolic counter at the boundary
+//!   capacities.
 //!
 //! What is NOT claimed here: the f64 value contract (`Bar`/`Tick`
 //! validation) is not model-checked - kani 0.67's CBMC backend has no
@@ -20,6 +23,7 @@
 
 use crate::envelope::check_next;
 use crate::error::Error;
+use crate::quality::ring_index;
 use crate::time::{civil_from_days, clock_parts, days_from_civil, MS_PER_DAY};
 
 /// The ordering rule is total and exact on the full `i64` domain: `Ok`
@@ -69,4 +73,17 @@ fn clock_parts_are_in_range() {
     assert!((0..24).contains(&hh));
     assert!((0..60).contains(&mm));
     assert!((0..60).contains(&ss));
+}
+
+/// The quality gate's trailing-window ring index is always a valid slot:
+/// for a symbolic counter and the boundary capacities, `ring_index < cap`.
+/// Cap is kept concrete here: CBMC does not scale on division by a
+/// symbolic divisor, and the identity `x % n < n` needs only `n >= 1`
+/// (enforced inside [`ring_index`]).
+#[kani::proof]
+fn ring_index_is_in_bounds() {
+    let counter: u64 = kani::any();
+    assert!(ring_index(counter, 1) < 1);
+    assert!(ring_index(counter, 2) < 2);
+    assert!(ring_index(counter, 4096) < 4096);
 }

@@ -39,6 +39,7 @@ mod bar;
 mod envelope;
 mod error;
 mod interval;
+mod quality;
 mod store;
 mod tick;
 mod time;
@@ -49,6 +50,12 @@ pub use envelope::{
 };
 pub use error::{Error, RowError};
 pub use interval::Interval;
+pub use quality::{
+    check_path, check_reader, parse_duration_ms, system_now_ms, DuplicateFindings, Example,
+    Findings, Gap, GapFindings, MonotonicFindings, OutlierFindings, ParseFindings, QualityConfig,
+    QualityReport, ReportConfig, ReportRecord, SchemaFindings, StalenessFindings, Verdict,
+    REPORT_KIND,
+};
 pub use store::{append, append_with, read_bars, read_series, read_ticks, Series};
 pub use tick::{Side, Tick};
 pub use time::{civil_from_days, days_from_civil, now_rfc3339, rfc3339_from_unix_ms};
