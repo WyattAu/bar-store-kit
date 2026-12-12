@@ -930,6 +930,7 @@ fn parse_side(object: &Map<String, Value>) -> Result<u8, String> {
 fn parse_row(object: &Map<String, Value>, coerce: bool) -> Result<(QRow, bool, u8), String> {
     let ts_value = field(object, &["ts_ms", "t", "time"]).ok_or_else(|| "missing ts".to_owned())?;
     let ts = number_to_ts(ts_value, coerce)?;
+    let ts_coerced = matches!(ts_value, Value::String(_));
 
     let price = field(object, &["price", "px"]);
     let ohlc = field(object, &["open", "o"]).is_some()
@@ -949,7 +950,7 @@ fn parse_row(object: &Map<String, Value>, coerce: bool) -> Result<(QRow, bool, u
                     size: trade_size,
                 },
             },
-            c1 || c2,
+            c1 || c2 || ts_coerced,
             side,
         ))
     } else if ohlc {
@@ -969,7 +970,7 @@ fn parse_row(object: &Map<String, Value>, coerce: bool) -> Result<(QRow, bool, u
                     volume,
                 },
             },
-            c1 || c2 || c3 || c4 || c5,
+            c1 || c2 || c3 || c4 || c5 || ts_coerced,
             0,
         ))
     } else {
@@ -1061,6 +1062,7 @@ mod tests {
     use super::{
         check_reader, parse_duration_ms, ring_index, QualityConfig, ReportRecord, Verdict,
     };
+    use crate::interval::Interval;
 
     fn config() -> QualityConfig {
         QualityConfig {
@@ -1249,5 +1251,132 @@ mod tests {
         assert_eq!(value["kind"], "bar-quality.report");
         let back: ReportRecord = serde_json::from_value(value).unwrap();
         assert_eq!(back, record);
+    }
+
+    #[test]
+    fn check_path_reads_a_real_file_and_missing_is_an_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("tape.jsonl");
+        std::fs::write(&path, lines(&[bar(0, 100.0)])).unwrap();
+        let findings = super::check_path(&path, &config()).unwrap();
+        assert_eq!(findings.rows, 1);
+        assert!(findings.path.ends_with("tape.jsonl"));
+        assert!(super::check_path(std::path::Path::new("/nonexistent/q"), &config()).is_err());
+    }
+
+    #[test]
+    fn envelope_records_are_read_through_data_rows() {
+        use crate::{Bar, Interval, Provenance, Record, Row, SeriesSpec};
+        let spec = SeriesSpec::new("BTC", Interval::H1).unwrap();
+        let provenance = Provenance::new("hyperliquid", 0).unwrap();
+        let row = Row::Bar(Bar::new(0, 1.0, 2.0, 0.5, 1.5, 1.0).unwrap());
+        let record = Record::new(&spec, &provenance, vec![row], "2026-12-12T00:00:00Z").unwrap();
+        let body = lines(&[serde_json::to_string(&record).unwrap()]);
+        let findings = check_reader(body.as_bytes(), "env".to_owned(), &config());
+        assert_eq!(findings.rows, 1);
+        assert_eq!(findings.parse.unparsable, 0);
+
+        let broken = [
+            r#"{"fmt":"estate.data","ver":1,"kind":"bar-store.BTC.1h","updated_at":"x","data":{}}"#,
+            r#"{"fmt":"estate.data","ver":1,"kind":"bar-store.BTC.1h","updated_at":"x","data":{"rows":[[]]}}"#,
+            r#"{"fmt":"estate.data","ver":1,"kind":"bar-store.BTC.1h","updated_at":"x","data":{"rows":[{"t":"nope"}]}}"#,
+        ];
+        let findings = check_reader(lines(&broken).as_bytes(), "bad-env".to_owned(), &config());
+        assert_eq!(findings.parse.unparsable, 3);
+    }
+
+    #[test]
+    fn schema_and_outlier_variants_each_count() {
+        let body = lines(&[
+            r#"{"ts_ms":-5,"open":1.0,"high":2.0,"low":0.5,"close":1.5,"volume":1.0}"#,
+            r#"{"ts_ms":0,"open":1.0,"high":2.0,"low":2.0,"close":1.5,"volume":1.0}"#,
+            r#"{"ts_ms":1,"open":"1e999","high":2.0,"low":0.5,"close":1.5,"volume":1.0}"#,
+            r#"{"ts_ms":2,"px":1.0,"sz":-2.0,"side":"B"}"#,
+            r#"{"ts_ms":3,"px":1.0,"sz":1.0,"side":"B"}"#,
+            r#"{"ts_ms":4,"px":0.0,"sz":1.0,"side":"B"}"#,
+        ]);
+        let findings = check_reader(body.as_bytes(), "variants".to_owned(), &config());
+        assert_eq!(findings.schema.negative_ts, 1);
+        assert_eq!(findings.schema.low_above_body, 1);
+        assert_eq!(findings.schema.non_finite, 1);
+        assert_eq!(findings.outliers.negative_size, 1);
+        assert_eq!(findings.outliers.non_positive_price, 1);
+        assert_eq!(findings.rows, 6);
+    }
+
+    #[test]
+    fn timestamp_forms_are_handled_or_refused() {
+        let body = lines(&[
+            r#"{"ts_ms":1.5,"o":1.0,"h":2.0,"l":0.5,"c":1.5,"v":1.0}"#,
+            r#"{"ts_ms":"123","o":1.0,"h":2.0,"l":0.5,"c":1.5,"v":1.0}"#,
+            r#"{"ts_ms":18446744073709551615,"o":1.0,"h":2.0,"l":0.5,"c":1.5,"v":1.0}"#,
+            r#"{"ts_ms":1e3,"o":1.0,"h":2.0,"l":0.5,"c":1.5,"v":1.0}"#,
+        ]);
+        let findings = check_reader(body.as_bytes(), "ts".to_owned(), &config());
+        assert_eq!(findings.parse.unparsable, 2);
+        assert_eq!(findings.rows, 2);
+        assert_eq!(findings.parse.coerced, 1);
+        assert_eq!(findings.newest_ts, Some(1_000));
+    }
+
+    #[test]
+    fn side_and_shape_errors_are_unparsable() {
+        let body = lines(&[
+            r#"{"ts_ms":0,"px":1.0,"sz":1.0}"#,
+            r#"{"ts_ms":0,"px":1.0,"sz":1.0,"side":5}"#,
+            r#"{"ts_ms":0,"px":1.0,"sz":1.0,"side":"X"}"#,
+            r#"{"ts_ms":0,"foo":1}"#,
+            r#"{"ts_ms":0,"px":1.0,"sz":1.0,"side":"S"}"#,
+        ]);
+        let findings = check_reader(body.as_bytes(), "side".to_owned(), &config());
+        assert_eq!(findings.parse.unparsable, 4);
+        assert_eq!(findings.ticks, 1);
+    }
+
+    #[test]
+    fn non_object_json_is_unparsable() {
+        let body = lines(&["[1,2]", "42", "\"str\""]);
+        let findings = check_reader(body.as_bytes(), "shapes".to_owned(), &config());
+        assert_eq!(findings.parse.unparsable, 3);
+    }
+
+    #[test]
+    fn tracking_cap_reports_truncated() {
+        let cap = QualityConfig {
+            max_tracked: 1,
+            ..config()
+        };
+        let body = lines(&[bar(0, 100.0), bar(1_000, 100.0), bar(2_000, 100.0)]);
+        let findings = check_reader(body.as_bytes(), "cap".to_owned(), &cap);
+        assert!(findings.duplicates.truncated);
+    }
+
+    #[test]
+    fn only_the_ten_largest_gaps_are_kept() {
+        let mut body = Vec::new();
+        for i in 0..12 {
+            body.push(bar(i64::from(i) * 100_000, 100.0));
+        }
+        let findings = check_reader(
+            lines(&body).as_bytes(),
+            "gaps".to_owned(),
+            &QualityConfig {
+                nominal_ms: Some(1_000),
+                ..config()
+            },
+        );
+        assert_eq!(findings.gaps.gaps, 11);
+        assert_eq!(findings.gaps.largest.len(), 10);
+        assert_eq!(findings.gaps.largest[0].delta_ms, 100_000);
+    }
+
+    #[test]
+    fn verdict_strings_and_interval_helpers() {
+        assert_eq!(Verdict::Healthy.as_str(), "healthy");
+        assert_eq!(Verdict::Quarantine.as_str(), "quarantine");
+        assert_eq!(QualityConfig::nominal_for(Interval::M1), Some(60_000));
+        assert_eq!(QualityConfig::nominal_for(Interval::Tick), None);
+        assert_eq!(parse_duration_ms("30m"), Some(1_800_000));
+        assert!(super::system_now_ms() > 0);
     }
 }
