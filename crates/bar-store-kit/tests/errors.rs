@@ -52,7 +52,7 @@ fn every_row_error_displays_and_has_no_source() {
         RowError::LowAboveBody,
     ];
     for e in cases {
-        assert!(!e.to_string().is_empty());
+        assert_ne!(e.to_string(), "");
         assert!(std::error::Error::source(&e).is_none());
     }
 }
@@ -60,7 +60,7 @@ fn every_row_error_displays_and_has_no_source() {
 #[test]
 fn every_error_variant_displays_and_chains_the_documented_sources() {
     let json = || serde_json::from_str::<serde_json::Value>("{").unwrap_err();
-    let io = || std::io::Error::new(std::io::ErrorKind::Other, "boom");
+    let io = || std::io::Error::other("boom");
     let variants = [
         Error::Io(io()),
         Error::Json {
