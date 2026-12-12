@@ -5,8 +5,10 @@
 //! this module REPORTS instead, so historical captures can be triaged
 //! (quarantined, repaired at source, or retired) without weakening the
 //! contract. Every check is a streaming counter plus a bounded example
-//! list; hostile bytes become findings, never panics or errors (only I/O
-//! failures are errors).
+//! list; hostile bytes become findings, never panics, and a mid-stream
+//! read error is counted (`io_errors`) and quarantines instead of
+//! silently truncating the report. Only a file that cannot be opened is
+//! an [`Error`].
 //!
 //! Checks (each has its own findings struct):
 //!
@@ -98,6 +100,9 @@ pub struct ParseFindings {
     pub coerced: u64,
     /// Lines that did not parse.
     pub unparsable: u64,
+    /// Mid-stream read errors (the findings then cover only the bytes
+    /// read so far, and the file is quarantined).
+    pub io_errors: u64,
     /// First offending lines.
     pub examples: Vec<Example>,
 }
@@ -295,6 +300,7 @@ impl Findings {
             None => false,
         };
         let structural = self.parse.unparsable > 0
+            || self.parse.io_errors > 0
             || self.monotonic.reversals > 0
             || self.duplicates.duplicate_ts > 0
             || self.duplicates.duplicate_rows > 0
@@ -825,8 +831,16 @@ pub fn check_reader<R: BufRead>(mut reader: R, name: String, config: &QualityCon
     loop {
         buffer.clear();
         match reader.read_until(b'\n', &mut buffer) {
-            Ok(0) | Err(_) => break,
+            Ok(0) => break,
             Ok(_) => {}
+            Err(_) => {
+                // A partial read must be visible, never silent: the
+                // findings cover only what was read and the file
+                // quarantines.
+                checker.findings.parse.io_errors =
+                    checker.findings.parse.io_errors.saturating_add(1);
+                break;
+            }
         }
         line_no = line_no.saturating_add(1);
         let line = String::from_utf8_lossy(&buffer);
@@ -1152,6 +1166,31 @@ mod tests {
         let findings = check_reader(&bytes[..], "hostile".to_owned(), &config());
         assert_eq!(findings.parse.unparsable, 1);
         assert_eq!(findings.rows, 1);
+    }
+
+    #[test]
+    fn mid_stream_io_error_is_reported_and_quarantines() {
+        struct Failing {
+            served: bool,
+        }
+        impl std::io::Read for Failing {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                if self.served {
+                    return Err(std::io::Error::other("disk gone"));
+                }
+                self.served = true;
+                let line = format!("{}\n", bar(0, 100.0));
+                let bytes = line.as_bytes();
+                let n = bytes.len().min(buf.len());
+                buf[..n].copy_from_slice(&bytes[..n]);
+                Ok(n)
+            }
+        }
+        let reader = std::io::BufReader::new(Failing { served: false });
+        let findings = check_reader(reader, "broken".to_owned(), &config());
+        assert_eq!(findings.parse.io_errors, 1);
+        assert_eq!(findings.rows, 1);
+        assert_eq!(findings.verdict, Verdict::Quarantine);
     }
 
     #[test]
