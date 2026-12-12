@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 7ddfb776a56669f5f09b708e823a217c28befa139e413ea860cc88a24ed1b207 # shrinks to bar = Bar { ts_ms: 0, open: 0.0, high: 0.0, low: -2.1849797111763054e-194, close: -2.1849797111763054e-194, volume: 0.0 }
+cc 2e3b05e27eac335e47ad472e30f62f1146732bc003e55dbef3a60ff727d469c5 # shrinks to bar = Bar { ts_ms: 0, open: -0.0, high: 4.481630035669274e-127, low: -0.0, close: 4.481630035669274e-127, volume: 0.0 }
+cc 38c2e075dec44db971721cd248e1fa2a816ee86bbc62a2f00f8eff0959887672 # shrinks to bars = [Bar { ts_ms: 1, open: 2.8305423220801473e-90, high: 2.8305423220801473e-90, low: 0.0, close: 0.0, volume: 0.0 }]

@@ -1,0 +1,31 @@
+[package]
+name = "bar-store"
+description = "Versioned, validated storage for time series: OHLCV bars and ticks inside the estate.data envelope (append-only JSONL)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords = ["trading", "ohlcv", "timeseries", "jsonl", "storage"]
+categories = ["data-structures", "encoding", "finance"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
+
+[package.metadata.layers]
+tier = "L0" # std + serde only: no estate deps, leaf position
+
+[package.metadata.notes]
+hot-path = "no panics, no unsafe; every row is validated on construction and again on read"
+contract = "one series per file: append-only JSONL of estate.data v1 envelope records; kind bar-store.<symbol>.<interval>"
+strictness = "finite values, ts >= 0, high >= max(open,close), low <= min(open,close), volume >= 0; strictly increasing timestamps on read and append (duplicates refused)"
+migration = "legacy bare JSONL rows (t/o/h/l/c/v, px/sz/side) read through serde aliases; a file is either enveloped or legacy, never mixed"
