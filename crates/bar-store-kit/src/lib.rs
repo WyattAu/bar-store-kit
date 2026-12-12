@@ -38,8 +38,10 @@
 mod bar;
 mod envelope;
 mod error;
+mod hash;
 mod interval;
 mod quality;
+mod snapshot;
 mod store;
 mod tick;
 mod time;
@@ -55,6 +57,10 @@ pub use quality::{
     Findings, Gap, GapFindings, MonotonicFindings, OutlierFindings, ParseFindings, QualityConfig,
     QualityReport, ReportConfig, ReportRecord, SchemaFindings, StalenessFindings, Verdict,
     REPORT_KIND,
+};
+pub use snapshot::{
+    load, snapshot, snapshot_at, verify, FileEntry, Manifest, Mutation, SnapshotData,
+    SnapshotReader, Verified, HASH_HEX, MAX_DEPTH, SNAPSHOT_KIND,
 };
 pub use store::{append, append_with, read_bars, read_series, read_ticks, Series};
 pub use tick::{Side, Tick};

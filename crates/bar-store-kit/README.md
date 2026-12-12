@@ -56,6 +56,10 @@ rewrite of history).
 | `check_next(previous, ts)` | strictly increasing or typed error |
 | `read_series(path)` / `read_bars(path)` / `read_ticks(path)` | validate every line, return rows |
 | `append(path, ...)` / `append_with(path, ..., updated_at)` | validate batch, refuse non-monotonic / duplicate ts |
+| `snapshot(dir, manifest)` / `snapshot_at(dir, manifest, stamp)` | hash every file into an estate.data manifest (`kind = bar-store.snapshot`) |
+| `verify(dir, &manifest)` | recompute and refuse any mutation, naming the first offender |
+| `load(dir, &manifest)` | `SnapshotReader`, handed out only after verification |
+| `Manifest` / `FileEntry` / `Verified` / `Mutation` | the manifest document, its per-file entries, the verified summary, the refusal classes |
 | `rfc3339_from_unix_ms(ms)` | `YYYY-MM-DDTHH:MM:SSZ`, `None` outside `0..=year 9999` |
 | `now_rfc3339()` | current UTC time |
 
@@ -69,10 +73,17 @@ else (with the 1-based line number where the failure is line-local).
   each validation rule's rejection, duplicate and reversal rejection on
   read, duplicate and older rejection on append, newer-version refusal,
   kind mismatch, file roundtrip.
-- Kani (`src/verify.rs`, 3 harnesses): ordering-rule completeness over
+- Kani (`src/verify.rs`, 4 harnesses): ordering-rule completeness over
   the full i64 domain, civil-date roundtrip over the documented day
-  range, clock-field ranges. The f64 contract is proptest-carried
-  (CBMC has no usable symbolic float support).
+  range, clock-field ranges, SHA-256 padding block alignment. The f64
+  contract is proptest-carried (CBMC has no usable symbolic float
+  support); SHA-256 streaming equivalence is unit-tested at every chunk
+  size (CBMC cannot unwind the update loop on a symbolic split).
+- Snapshot tests: roundtrip determinism, every mutation class (edited
+  bytes, resized, extra file, removed file), manifest tamper classes,
+  hostile manifest bytes, path traversal, depth bound, symlink refusal.
+  `tests/replay.rs` is the Q1-5 gate: one snapshot, the same study run
+  twice (library and CLI), byte-identical output.
 
 ## Adoption
 
@@ -90,4 +101,4 @@ data-quality gate's worklist.
 
 ## Status
 
-0.1.0. License: Apache-2.0.
+0.3.0. License: Apache-2.0.

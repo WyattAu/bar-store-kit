@@ -7,6 +7,7 @@
 use core::fmt;
 
 use crate::interval::Interval;
+use crate::snapshot::Mutation;
 
 /// A single row (bar or tick) failed the strict value contract.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -150,6 +151,24 @@ pub enum Error {
     },
     /// The system clock was before the Unix epoch.
     Clock,
+    /// A snapshot file disagreed with its manifest, or the manifest
+    /// itself is unusable.
+    Snapshot {
+        /// Relative path of the first offender (empty when not
+        /// path-local).
+        path: String,
+        /// What was wrong.
+        class: Mutation,
+        /// The manifest's value (hash or size), when the file is listed.
+        expected: Option<String>,
+        /// The recomputed value, when the file exists.
+        found: Option<String>,
+    },
+    /// The manifest bytes were not a valid snapshot manifest document.
+    ManifestParse {
+        /// The serde error.
+        source: serde_json::Error,
+    },
 }
 
 impl fmt::Display for Error {
@@ -201,6 +220,27 @@ impl fmt::Display for Error {
                 write!(f, "line {line}: bar and tick rows mixed in one legacy file")
             }
             Self::Clock => write!(f, "system clock is before the Unix epoch"),
+            Self::Snapshot {
+                path,
+                class,
+                expected,
+                found,
+            } => {
+                write!(f, "snapshot: {class}")?;
+                if !path.is_empty() {
+                    write!(f, " at {path:?}")?;
+                }
+                if let Some(expected) = expected {
+                    write!(f, " (manifest {expected})")?;
+                }
+                if let Some(found) = found {
+                    write!(f, " (found {found})")?;
+                }
+                Ok(())
+            }
+            Self::ManifestParse { source } => {
+                write!(f, "manifest: not a snapshot manifest: {source}")
+            }
         }
     }
 }
@@ -209,7 +249,7 @@ impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Io(e) => Some(e),
-            Self::Json { source, .. } => Some(source),
+            Self::Json { source, .. } | Self::ManifestParse { source } => Some(source),
             Self::InvalidRow { source, .. } => Some(source),
             _ => None,
         }

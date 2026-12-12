@@ -12,17 +12,23 @@
 //!   stay in range;
 //! - the quality gate's trailing-window ring index is in bounds
 //!   (`ring_index < cap`) for a symbolic counter at the boundary
-//!   capacities.
+//!   capacities;
+//! - the SHA-256 padding is block-aligned for every buffered length.
 //!
 //! What is NOT claimed here: the f64 value contract (`Bar`/`Tick`
 //! validation) is not model-checked - kani 0.67's CBMC backend has no
 //! usable symbolic floating-point support. That contract is carried by
-//! the proptest tier (`tests/props.rs`) and the per-rule unit tests.
+//! the proptest tier (`tests/props.rs`) and the per-rule unit tests. The
+//! SHA-256 streaming equivalence (incremental updates equal a one-shot
+//! digest) is also not model-checked: CBMC unwinds the update loop
+//! unboundedly on a symbolic split point, so the property is carried by
+//! the unit test at every chunk size and by the NIST vectors.
 //! Verified with cargo-kani 0.67.0; rerun via `cargo kani
 //! --all-features` from the crate directory.
 
 use crate::envelope::check_next;
 use crate::error::Error;
+use crate::hash::padding_zeros;
 use crate::quality::ring_index;
 use crate::time::{civil_from_days, clock_parts, days_from_civil, MS_PER_DAY};
 
@@ -86,4 +92,15 @@ fn ring_index_is_in_bounds() {
     assert!(ring_index(counter, 1) < 1);
     assert!(ring_index(counter, 2) < 2);
     assert!(ring_index(counter, 4096) < 4096);
+}
+
+/// SHA-256 padding is block-aligned for every buffered length: the
+/// documented off-by-one class of digest bugs cannot occur.
+#[kani::proof]
+fn sha256_padding_is_block_aligned() {
+    let buffered: usize = kani::any();
+    kani::assume(buffered < 64);
+    let zeros = padding_zeros(buffered);
+    assert!(zeros < 64);
+    assert_eq!((buffered + 1 + zeros + 8) % 64, 0);
 }

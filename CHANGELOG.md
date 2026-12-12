@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.0
+
+- Additive: Q1-5 snapshot and replay. `snapshot`/`snapshot_at` hash a data
+  directory into a manifest, `verify` recomputes and refuses any
+  mutation, and `load` returns a `SnapshotReader` only after
+  verification (the immutable-input contract). The manifest is an
+  estate.data envelope (`kind = bar-store.snapshot`): per-file relative
+  path, size, mtime and SHA-256, plus a content hash over the sorted
+  `(path, hash)` list. `Mutation` names every refusal class (modified,
+  resized, added, removed, manifest tampered/kind/version/hash/unsorted,
+  duplicate or unsafe path, depth exceeded, non-UTF-8 path, unsupported
+  entry, empty, not listed). SHA-256 is implemented in-crate (the crate
+  stays L0: std + serde only) with NIST vectors. New `bar-snapshot` CLI:
+  `take <dir> <manifest>` / `verify <dir> <manifest>`. Kani: padding is
+  block-aligned for every buffered length (streaming equivalence is
+  unit-tested at every chunk size; CBMC cannot unwind the update loop on
+  a symbolic split). Property tests: roundtrip determinism, each
+  mutation class, manifest tamper classes, hostile manifest bytes, path
+  traversal. Replay test: one snapshot, two studies (quality findings +
+  mean close, library and CLI), byte-identical output.
+
 ## 0.2.0
 
 - Additive: the Q1-3 data-quality gate, a `quality` module plus the

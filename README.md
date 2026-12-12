@@ -57,6 +57,28 @@ absolute outliers, schema violations, or (bar tapes) gaps; log-return
 jumps and staleness are advisory columns. `--json out` writes the
 estate.data envelope `kind = bar-quality.report`.
 
+## Snapshot and replay
+
+Research inputs are immutable: `snapshot(dir, manifest)` hashes every
+file in a data directory into a manifest (estate.data envelope,
+`kind = bar-store.snapshot`) recording each relative path, size, mtime
+and SHA-256, plus a top-level content hash over the sorted
+`(path, hash)` list. `verify(dir, &manifest)` recomputes the directory
+and refuses any mutation (modified, resized, added, removed, or a
+tampered manifest), naming the first offender. `load(dir, &manifest)`
+returns a `SnapshotReader` only after verification, and `read` re-checks
+bytes against the manifest.
+
+```
+bar-snapshot take   <dir> <manifest>
+bar-snapshot verify <dir> <manifest>
+```
+
+Identity is content: mtime is recorded as provenance only. The walk is
+bounded (`MAX_DEPTH`), symlinks are refused, and the manifest path must
+lie outside the snapshotted directory. `tests/replay.rs` is the gate:
+one snapshot, the same study run twice, byte-identical output.
+
 ## Layout
 
 ```

@@ -18,6 +18,11 @@ estate.data envelope. Leaf crate (L0): std + serde only, tier-A lints.
   the adapter coerces before the row reaches the store.
 - `serde_json` needs `float_roundtrip`: the default parser is best-effort
   and changes some f64 values. A store must be lossless.
+- A snapshot is a manifest over a data directory (`kind =
+  bar-store.snapshot`): SHA-256 per file plus a content hash over the
+  sorted `(path, hash)` list. `verify` refuses any mutation, `load` hands
+  out a reader only after verification, and identity is content (mtime
+  is provenance, never compared).
 
 ## Gates
 - `make ci` = fmt-check, clippy -D warnings, build, nextest, cargo kani.
