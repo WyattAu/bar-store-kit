@@ -15,7 +15,7 @@ tick/bar tapes instead of per-script ad hoc JSONL.
 <table>
 <tr><th>metric</th><th>value</th><th>Δ</th></tr>
 <tr><td>cargo.version.published</td><td>0.4.0</td><td></td></tr>
-<tr><td>downloads</td><td>34</td><td><sub>=</sub></td></tr>
+<tr><td>downloads</td><td>35</td><td><sub>=</sub></td></tr>
 <tr><td>crate_count</td><td>1</td><td><sub>=</sub></td></tr>
 <tr><td>ci.pass_rate.30d</td><td>35.7 %</td><td><sub>↑</sub></td></tr>
 <tr><td>ci.runs_completed.30d</td><td>14</td><td><sub>↑</sub></td></tr>
@@ -52,7 +52,7 @@ tick/bar tapes instead of per-script ad hoc JSONL.
 
 | Crate | Version | Downloads | Stars | Issues | MSRV | Deps | wasm | no_std |
 |---|---|---|---|---|---|---|---|---|
-| bar-store-kit | 0.4.0 | 34 | 0 | 0 | n/a | 0 | false | false |
+| bar-store-kit | 0.4.0 | 35 | 0 | 0 | n/a | 0 | false | false |
 </details>
 
 <details>
@@ -61,7 +61,7 @@ tick/bar tapes instead of per-script ad hoc JSONL.
 
 | Crate | Version | Downloads | Stars | Issues | MSRV | Deps | wasm | no_std |
 |---|---|---|---|---|---|---|---|---|
-| bar-store-kit | 0.4.0 | 34 | 0 | 0 | n/a | 0 | false | false |
+| bar-store-kit | 0.4.0 | 35 | 0 | 0 | n/a | 0 | false | false |
 </details>
 <!-- estate-metrics managed: end -->
 

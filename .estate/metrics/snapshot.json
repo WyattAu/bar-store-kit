@@ -1,7 +1,7 @@
 {
   "data": {
-    "collected_at": "2026-12-30T05:06:32Z",
-    "commit": "1d4bc83",
+    "collected_at": "2026-12-30T18:49:34Z",
+    "commit": "710f318",
     "families": {
       "bench": {
         "data": {
@@ -11,14 +11,14 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.bench",
-        "updated_at": "2026-12-30T05:06:31Z",
+        "updated_at": "2026-12-30T18:49:33Z",
         "ver": 1
       },
       "cargo": {
         "data": {
           "crate": "bar-store-kit",
-          "downloads": 34,
-          "downloads_recent": 34,
+          "downloads": 35,
+          "downloads_recent": 35,
           "source": "https://crates.io/crates/bar-store-kit",
           "status": "ok",
           "version_local": "0.4.0",
@@ -27,7 +27,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.cargo",
-        "updated_at": "2026-12-30T05:06:26Z",
+        "updated_at": "2026-12-30T18:49:30Z",
         "ver": 1
       },
       "ci": {
@@ -46,7 +46,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.ci",
-        "updated_at": "2026-12-30T05:06:27Z",
+        "updated_at": "2026-12-30T18:49:31Z",
         "ver": 1
       },
       "code": {
@@ -63,7 +63,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.code",
-        "updated_at": "2026-12-30T05:06:30Z",
+        "updated_at": "2026-12-30T18:49:31Z",
         "ver": 1
       },
       "competitors": {
@@ -72,7 +72,7 @@
             {
               "crate": "bar-store-kit",
               "direct_deps": 0,
-              "downloads": 34,
+              "downloads": 35,
               "github": "WyattAu/bar-store-kit",
               "license": "NOASSERTION",
               "msrv": "n/a",
@@ -89,7 +89,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.competitors",
-        "updated_at": "2026-12-30T05:06:30Z",
+        "updated_at": "2026-12-30T18:49:33Z",
         "ver": 1
       },
       "docs": {
@@ -103,12 +103,12 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.docs",
-        "updated_at": "2026-12-30T05:06:30Z",
+        "updated_at": "2026-12-30T18:49:33Z",
         "ver": 1
       },
       "git": {
         "data": {
-          "commits_90d": 14,
+          "commits_90d": 15,
           "contributors": 2,
           "last_commit_age_days": 0,
           "source": "git log/shortlog/tag",
@@ -117,7 +117,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.git",
-        "updated_at": "2026-12-30T05:06:31Z",
+        "updated_at": "2026-12-30T18:49:33Z",
         "ver": 1
       },
       "graph": {
@@ -131,7 +131,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.graph",
-        "updated_at": "2026-12-30T05:06:31Z",
+        "updated_at": "2026-12-30T18:49:33Z",
         "ver": 1
       },
       "platform": {
@@ -150,7 +150,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.platform",
-        "updated_at": "2026-12-30T05:06:30Z",
+        "updated_at": "2026-12-30T18:49:31Z",
         "ver": 1
       },
       "progress": {
@@ -166,7 +166,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.progress",
-        "updated_at": "2026-12-30T05:06:31Z",
+        "updated_at": "2026-12-30T18:49:33Z",
         "ver": 1
       },
       "secrets": {
@@ -178,7 +178,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.secrets",
-        "updated_at": "2026-12-30T05:06:31Z",
+        "updated_at": "2026-12-30T18:49:33Z",
         "ver": 1
       },
       "security": {
@@ -192,7 +192,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.security",
-        "updated_at": "2026-12-30T05:06:30Z",
+        "updated_at": "2026-12-30T18:49:31Z",
         "ver": 1
       },
       "size": {
@@ -202,7 +202,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.size",
-        "updated_at": "2026-12-30T05:06:31Z",
+        "updated_at": "2026-12-30T18:49:33Z",
         "ver": 1
       }
     },
@@ -271,7 +271,7 @@
         "name": "cargo.downloads",
         "source": "https://crates.io/crates/bar-store-kit",
         "unit": "count",
-        "value": 34
+        "value": 35
       },
       {
         "label": "measured",
@@ -405,6 +405,6 @@
   },
   "fmt": "estate.data",
   "kind": "estate.metrics.snapshot",
-  "updated_at": "2026-12-30T05:06:32Z",
+  "updated_at": "2026-12-30T18:49:34Z",
   "ver": 1
 }
