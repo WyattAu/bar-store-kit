@@ -10,7 +10,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::error::Error;
 
-pub(crate) const MS_PER_DAY: i64 = 86_400_000;
+// units-kit consts are u64; MS_PER_DAY stays i64 to match the crate's
+// millisecond-domain types (exact: 86_400_000 fits i64).
+#[allow(clippy::cast_possible_wrap)]
+pub(crate) const MS_PER_DAY: i64 =
+    (units::time::SECS_PER_DAY * units::time::MILLIS_PER_SECOND) as i64;
 const MAX_YEAR: i64 = 9999;
 
 /// Days since 1970-01-01 to a proleptic Gregorian (year, month, day).

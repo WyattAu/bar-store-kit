@@ -357,7 +357,7 @@ impl Default for QualityConfig {
         Self {
             nominal_ms: None,
             gap_multiple: 10,
-            stale_after_ms: 86_400_000,
+            stale_after_ms: crate::time::MS_PER_DAY,
             now_ms: 0,
             sigma_mult: 8.0,
             jump_window: 500,
@@ -394,7 +394,7 @@ pub fn parse_duration_ms(s: &str) -> Option<i64> {
         "s" => 1_000,
         "m" => 60_000,
         "h" => 3_600_000,
-        "d" => 86_400_000,
+        "d" => crate::time::MS_PER_DAY,
         _ => return None,
     };
     value.checked_mul(factor)
@@ -1223,7 +1223,7 @@ mod tests {
     fn duration_parser_covers_the_documented_units() {
         assert_eq!(parse_duration_ms("500ms"), Some(500));
         assert_eq!(parse_duration_ms("90s"), Some(90_000));
-        assert_eq!(parse_duration_ms("24h"), Some(86_400_000));
+        assert_eq!(parse_duration_ms("24h"), Some(crate::time::MS_PER_DAY));
         assert_eq!(parse_duration_ms("7d"), Some(604_800_000));
         assert_eq!(parse_duration_ms("1x"), None);
         assert_eq!(parse_duration_ms(""), None);

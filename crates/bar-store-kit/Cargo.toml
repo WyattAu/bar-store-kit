@@ -13,6 +13,7 @@ categories = ["data-structures", "encoding", "finance"]
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+units-kit.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
@@ -22,7 +23,7 @@ tempfile.workspace = true
 workspace = true
 
 [package.metadata.layers]
-tier = "L0" # std + serde only: no estate deps, leaf position
+tier = "L0" # std + serde + units-kit (no_std units only): leaf position
 
 [package.metadata.notes]
 hot-path = "no panics, no unsafe; every row is validated on construction and again on read"

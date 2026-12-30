@@ -4,7 +4,7 @@ members = ["crates/*"]
 exclude = ["fuzz", "spikes"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.85"
 license = "Apache-2.0"
@@ -34,3 +34,4 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 proptest = "1"
 tempfile = "3"
+units-kit = "0.2"

@@ -101,7 +101,7 @@ impl Interval {
             Self::M15 => Some(900_000),
             Self::H1 => Some(3_600_000),
             Self::H4 => Some(14_400_000),
-            Self::D1 => Some(86_400_000),
+            Self::D1 => Some(crate::time::MS_PER_DAY),
         }
     }
 }
@@ -147,6 +147,6 @@ mod tests {
     fn durations_are_ordered_and_tick_has_none() {
         assert_eq!(Interval::Tick.duration_ms(), None);
         assert_eq!(Interval::S1.duration_ms(), Some(1_000));
-        assert_eq!(Interval::D1.duration_ms(), Some(86_400_000));
+        assert_eq!(Interval::D1.duration_ms(), Some(crate::time::MS_PER_DAY));
     }
 }

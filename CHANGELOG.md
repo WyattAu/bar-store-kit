@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Added: units-kit dependency — unit constants adopt the estate home.
+  `MS_PER_DAY` derives from `units_kit::time::SECS_PER_DAY`, and all
+  day-span literals (interval D1, quality defaults and duration parsing)
+  route through it. Breaking for dependents: new dependency on a 0.x
+  crate (0.3.0 -> 0.4.0).
+
 ## 0.3.0
 
 - Additive: Q1-5 snapshot and replay. `snapshot`/`snapshot_at` hash a data
