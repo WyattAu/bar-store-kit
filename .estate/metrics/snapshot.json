@@ -1,7 +1,7 @@
 {
   "data": {
-    "collected_at": "2026-12-30T18:49:34Z",
-    "commit": "710f318",
+    "collected_at": "2026-12-31T05:04:14Z",
+    "commit": "f0d61ab",
     "families": {
       "bench": {
         "data": {
@@ -11,7 +11,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.bench",
-        "updated_at": "2026-12-30T18:49:33Z",
+        "updated_at": "2026-12-31T05:04:12Z",
         "ver": 1
       },
       "cargo": {
@@ -27,18 +27,18 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.cargo",
-        "updated_at": "2026-12-30T18:49:30Z",
+        "updated_at": "2026-12-31T05:04:08Z",
         "ver": 1
       },
       "ci": {
         "data": {
           "last_failure": {
-            "at": "2026-12-30T03:02:56Z",
+            "at": "2026-12-30T18:51:40Z",
             "workflow": "CI"
           },
-          "pass_rate": 0.357,
+          "pass_rate": 0.333,
           "repo": "WyattAu/bar-store-kit",
-          "runs_completed": 14,
+          "runs_completed": 15,
           "runs_success": 5,
           "source": "https://github.com/WyattAu/bar-store-kit/actions",
           "status": "ok",
@@ -46,7 +46,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.ci",
-        "updated_at": "2026-12-30T18:49:31Z",
+        "updated_at": "2026-12-31T05:04:09Z",
         "ver": 1
       },
       "code": {
@@ -63,7 +63,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.code",
-        "updated_at": "2026-12-30T18:49:31Z",
+        "updated_at": "2026-12-31T05:04:11Z",
         "ver": 1
       },
       "competitors": {
@@ -89,7 +89,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.competitors",
-        "updated_at": "2026-12-30T18:49:33Z",
+        "updated_at": "2026-12-31T05:04:12Z",
         "ver": 1
       },
       "docs": {
@@ -103,12 +103,12 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.docs",
-        "updated_at": "2026-12-30T18:49:33Z",
+        "updated_at": "2026-12-31T05:04:12Z",
         "ver": 1
       },
       "git": {
         "data": {
-          "commits_90d": 15,
+          "commits_90d": 16,
           "contributors": 2,
           "last_commit_age_days": 0,
           "source": "git log/shortlog/tag",
@@ -117,7 +117,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.git",
-        "updated_at": "2026-12-30T18:49:33Z",
+        "updated_at": "2026-12-31T05:04:12Z",
         "ver": 1
       },
       "graph": {
@@ -131,7 +131,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.graph",
-        "updated_at": "2026-12-30T18:49:33Z",
+        "updated_at": "2026-12-31T05:04:12Z",
         "ver": 1
       },
       "platform": {
@@ -150,7 +150,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.platform",
-        "updated_at": "2026-12-30T18:49:31Z",
+        "updated_at": "2026-12-31T05:04:11Z",
         "ver": 1
       },
       "progress": {
@@ -166,7 +166,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.progress",
-        "updated_at": "2026-12-30T18:49:33Z",
+        "updated_at": "2026-12-31T05:04:13Z",
         "ver": 1
       },
       "secrets": {
@@ -178,7 +178,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.secrets",
-        "updated_at": "2026-12-30T18:49:33Z",
+        "updated_at": "2026-12-31T05:04:13Z",
         "ver": 1
       },
       "security": {
@@ -192,7 +192,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.security",
-        "updated_at": "2026-12-30T18:49:31Z",
+        "updated_at": "2026-12-31T05:04:11Z",
         "ver": 1
       },
       "size": {
@@ -202,7 +202,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.size",
-        "updated_at": "2026-12-30T18:49:33Z",
+        "updated_at": "2026-12-31T05:04:12Z",
         "ver": 1
       }
     },
@@ -215,6 +215,10 @@
         {
           "ts": "2026-12-27T05:04:01Z",
           "value": 32.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 35.0
         }
       ],
       "ci.pass_rate.30d": [
@@ -225,6 +229,10 @@
         {
           "ts": "2026-12-27T05:04:01Z",
           "value": 0.385
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 0.357
         }
       ],
       "ci.runs_completed.30d": [
@@ -235,6 +243,110 @@
         {
           "ts": "2026-12-27T05:04:01Z",
           "value": 13.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 14.0
+        }
+      ],
+      "code.files": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 22.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 22.0
+        }
+      ],
+      "code.lines": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 6097.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 6101.0
+        }
+      ],
+      "code.unsafe_blocks": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 10.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 10.0
+        }
+      ],
+      "code.unwraps": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 234.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 234.0
+        }
+      ],
+      "graph.deps_direct": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 4.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 5.0
+        }
+      ],
+      "graph.duplicate_crates": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 0.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 0.0
+        }
+      ],
+      "graph.lock_packages": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 54.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 55.0
+        }
+      ],
+      "progress.fixme": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 0.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 0.0
+        }
+      ],
+      "progress.open_issues": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 0.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 0.0
+        }
+      ],
+      "progress.todo": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 0.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 0.0
         }
       ],
       "security.advisories.open": [
@@ -245,6 +357,20 @@
         {
           "ts": "2026-12-27T05:04:01Z",
           "value": 0.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 0.0
+        }
+      ],
+      "security.secrets_found": [
+        {
+          "ts": "2026-12-27T05:04:01Z",
+          "value": 0.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
+          "value": 0.0
         }
       ],
       "workspace.crate_count": [
@@ -254,6 +380,10 @@
         },
         {
           "ts": "2026-12-27T05:04:01Z",
+          "value": 1.0
+        },
+        {
+          "ts": "2026-12-30T18:49:34Z",
           "value": 1.0
         }
       ]
@@ -285,14 +415,14 @@
         "name": "ci.pass_rate.30d",
         "source": "https://github.com/WyattAu/bar-store-kit/actions",
         "unit": "ratio",
-        "value": 0.357
+        "value": 0.333
       },
       {
         "label": "measured",
         "name": "ci.runs_completed.30d",
         "source": "https://github.com/WyattAu/bar-store-kit/actions",
         "unit": "count",
-        "value": 14
+        "value": 15
       },
       {
         "label": "measured",
@@ -405,6 +535,6 @@
   },
   "fmt": "estate.data",
   "kind": "estate.metrics.snapshot",
-  "updated_at": "2026-12-30T18:49:34Z",
+  "updated_at": "2026-12-31T05:04:14Z",
   "ver": 1
 }
