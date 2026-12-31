@@ -1,0 +1,17 @@
+{
+  "_comment": "ohlcv-kit golden conversion fixture (nearest gate). estate.data envelope; fields walked by conformance-kit path access — kept flat (object tree only). scaled = round(px * 1e8), the money-lane integer.",
+  "fmt": "estate.data",
+  "ver": 1,
+  "kind": "ohlcv.conversion.v1",
+  "data": {
+    "scale": 100000000,
+    "case_1_px": 123.456789,
+    "case_1_scaled": 12345678900,
+    "case_2_px": 0.01,
+    "case_2_scaled": 1000000,
+    "case_3_px": 99.25,
+    "case_3_scaled": 9925000000,
+    "case_4_px": 1234.5678,
+    "case_4_scaled": 123456780000
+  }
+}
