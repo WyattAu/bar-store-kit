@@ -1,7 +1,7 @@
 [package]
 name = "ohlcv-kit"
 description = "Validated bridge between the estate's fixed-point (i64 @ 1e8) and measurement (f64) OHLCV lanes: exact-scaling conversion, cadence mapping, and the bar-to-tape gate"
-version = "0.1.1"
+version = "0.1.2"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

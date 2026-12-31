@@ -54,7 +54,7 @@ pub const PRICE_SCALE: i64 = tape_kit::PRICE_SCALE;
 // Facade re-exports (ADR-0059): consumers compose against this crate
 // alone - the ingredient versions are this crate's compatibility
 // surface, not theirs.
-pub use bar_store_kit::Bar;
+pub use bar_store_kit::{Bar, Interval};
 pub use tape_kit::{Candle, Tape, TapeError, TapeMeta, Timeframe, UnixMs};
 
 /// Conversion and gate failures.
