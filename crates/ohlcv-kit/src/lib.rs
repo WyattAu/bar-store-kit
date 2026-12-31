@@ -46,7 +46,7 @@
     clippy::cast_sign_loss
 )]
 
-use bar_store_kit::{Interval, RowError};
+use bar_store_kit::RowError;
 
 /// Fixed-point price scale of the money-path lane: `1e8`.
 pub const PRICE_SCALE: i64 = tape_kit::PRICE_SCALE;
