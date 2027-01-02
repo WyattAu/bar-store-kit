@@ -47,6 +47,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
       - name: install kani 0.67.0 (pinned verifier + its toolchain/bundle)
         run: |
           cargo install --locked kani-verifier --version 0.67.0
